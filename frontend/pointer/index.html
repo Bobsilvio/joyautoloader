@@ -422,8 +422,9 @@
 
     var alMode = getAL();
     if (alMode === 'xfast' || alMode === 'fast') { alMode = 'normal'; setAL('normal'); }
+    var purgeMode = /[?&]purge=1/.test(location.search);
     wireSelectors();
-    if (alMode === 'normal' && !menuOnce) startCountdown(getDelay()); else initMenu();
+    if (alMode === 'normal' && !menuOnce && !purgeMode) startCountdown(getDelay()); else initMenu();
   }());
   </script>
 </body>

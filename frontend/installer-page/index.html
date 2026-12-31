@@ -355,12 +355,8 @@
     function next() {
       if (++rounds > 6) { end(); return; }
       // With AUTOLOAD off the launcher only shows its menu and stays put.
-      var hadAl = false, savedAl = null;
-      try {
-        savedAl = localStorage.getItem('joy_autoload');
-        localStorage.setItem('joy_autoload', 'off');
-        hadAl = true;
-      } catch (e) {}
+      // No localStorage manipulation: the iframe gets ?purge=1 so the launcher
+      // skips autoload without touching the saved setting.
       var frame = document.createElement('iframe');
       var timer, ac = null, over = false;
       function finish(deleted) {
@@ -370,12 +366,7 @@
         try { if (ac) st = ac.status; } catch (e) {} // read before the frame goes away
         clearTimeout(timer); frame.onload = null;
         document.body.removeChild(frame);
-        try {
-          if (hadAl) {
-            if (savedAl === null) localStorage.removeItem('joy_autoload');
-            else localStorage.setItem('joy_autoload', savedAl);
-          }
-        } catch (e) {}
+        // No restore needed: setting was never touched.
         appendLog('[DBG] Old cache check ' + rounds + ': ' + (deleted ? 'old cache deleted' : (st < 0 ? 'no answer' : 'status ' + st)) + '\n');
         // After a deletion the launcher is asked for again: a release older
         // than the one just removed may have left a group too.
@@ -397,7 +388,7 @@
       };
       timer = setTimeout(function () { finish(false); }, 3000);
       frame.style.display = 'none';
-      frame.src = '/app/index.html';
+      frame.src = '/app/index.html?purge=1';
       document.body.appendChild(frame);
     }
     // Only while the installer answers: offline, the launcher itself would
