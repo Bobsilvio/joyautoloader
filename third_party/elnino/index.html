@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#000000" />
+    <title>ElNino Jailbreak v[[VERSION_PLACEHOLDER]]</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-grid"></div>
+    <div class="glow glow-1"></div>
+    <div class="glow glow-2"></div>
+    <div class="top-accent" id="topAccent"></div>
+
+    <main class="page">
+      <header class="intro">
+        <div class="brand-row">
+          <svg class="project-logo" viewBox="0 0 64 64" width="50" height="50">
+            <path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/>
+            <circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/>
+            <circle cx="40" cy="31" r="7.2" fill="#fff"/>
+            <path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/>
+            <path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/>
+            <circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/>
+            <path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+          </svg>
+          <div class="brand-copy">
+            <h1>ElNino Jailbreak</h1>
+            <p class="version-tag" style="margin:0;font-size:.85rem;opacity:.6">v[[VERSION_PLACEHOLDER]]</p>
+            <p class="fw-detect" id="fw-detect" aria-live="polite" hidden>Detecting firmware…</p>
+          </div>
+        </div>
+      </header>
+
+      <section class="console" aria-label="Jailbreak logs">
+        <div class="log-output" id="log-output" role="log" aria-live="polite" aria-relevant="additions">
+          <pre id="console"></pre>
+        </div>
+      </section>
+
+      <p id="success-banner" class="success-banner" role="status" hidden></p>
+
+      <div id="restart-banner" class="restart-banner" role="alert" hidden>
+        <p>Something failed &mdash; please <strong>restart your PS5</strong> and reload this page to try again.</p>
+        <button type="button" onclick="if(window.__webkit_fired){this.textContent='CLOSE BROWSER & REOPEN';this.disabled=true}else{location.replace(location.href.replace(/[?#].*/,'')+'?r='+Date.now())}" style="margin-top:10px;padding:12px 32px;font:bold 18px/1 ui-monospace,SFMono-Regular,Menlo,monospace;background:#f5a623;color:#000;border:none;border-radius:8px;cursor:pointer;letter-spacing:.05em;">RETRY</button>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var ta = document.getElementById('topAccent');
+        window.__setTopAccent = function (cls) { ta.className = 'top-accent ' + cls; };
+
+        // Pre-chain error surface. logger and the real window error handlers
+        // live in src/core.js, so if the chain fails to load nothing can
+        // report it and the log stays empty forever. Print straight into
+        // #console here; core.js replaces these handlers once it is up.
+        function rawError(msg) {
+          try {
+            var pre = document.getElementById('console');
+            if (pre) {
+              var span = document.createElement('span');
+              span.className = 'log-err';
+              span.textContent = '[-] ' + msg + '\n';
+              pre.appendChild(span);
+              var box = pre.parentNode;
+              if (box) box.scrollTop = box.scrollHeight;
+            }
+            var rb = document.getElementById('restart-banner');
+            if (rb) rb.hidden = false;
+          } catch (e) {}
+        }
+        window.__raw_fail = rawError;
+        window.onerror = function (m, s, l, c) {
+          rawError(String(m) + ' @' + s + ':' + l + ':' + c);
+          return true;
+        };
+        window.onunhandledrejection = function (e) {
+          var r = e && e.reason;
+          rawError((r && r.message) ? r.message : String(r));
+        };
+
+        // Offline mirror: src/main.js comes from the AppCache-cached copy,
+        // loaded with its exact manifest path (no query string). The upstream
+        // GitHub fallback is gone on purpose: this page runs offline, and a
+        // network copy would be a different, unpatched exploit chain.
+        function load(src, onerror) {
+          const script = document.createElement('script');
+          script.src = src;
+          script.async = false;
+          if (onerror) script.onerror = onerror;
+          document.body.appendChild(script);
+        }
+
+        load('src/main.js', function () {
+          rawError('Cannot load src/main.js - the offline cache is stale or incomplete. Restart the PS5, connect to the network once and rerun the installer.');
+        });
+      })();
+    </script>
+  </body>
+</html>

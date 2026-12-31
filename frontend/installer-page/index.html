@@ -1,0 +1,518 @@
+<!doctype html>
+<html lang="en" manifest="/cache-[[VERSION_PLACEHOLDER]].appcache">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ElNino Jailbreak v[[VERSION_PLACEHOLDER]]</title>
+  <style>
+    * { margin:0; padding:0; -webkit-box-sizing:border-box; box-sizing:border-box; }
+    html, body { width:100%; height:100%; overflow:hidden; }
+    body {
+      font-family:-apple-system,"Helvetica Neue",Helvetica,Arial,sans-serif;
+      background:#000; color:#fff;
+    }
+
+    .glow { position:fixed; border-radius:50%; pointer-events:none; z-index:0; }
+    .glow-1 { width:1000px; height:1000px; top:-350px; right:-250px; background:radial-gradient(circle,rgba(245,166,35,.12),rgba(245,166,35,.03) 50%,transparent 70%); }
+    .glow-2 { width:800px; height:800px; bottom:-300px; left:-200px; background:radial-gradient(circle,rgba(255,202,106,.08),transparent 65%); }
+
+    .bg-grid {
+      position:fixed; top:0; left:0; right:0; bottom:0; z-index:0; pointer-events:none; opacity:.25;
+      background-image:-webkit-radial-gradient(rgba(245,166,35,.15) 1px,transparent 1px);
+      background-size:32px 32px;
+    }
+
+    .scanline {
+      position:fixed; top:0; left:0; right:0; height:2px; z-index:2; pointer-events:none;
+      background:-webkit-linear-gradient(left,transparent,rgba(245,166,35,.15),transparent);
+      -webkit-animation:scanDown 8s linear infinite;
+    }
+    @-webkit-keyframes scanDown { 0%{top:-2px} 100%{top:100%} }
+
+    .top-bar {
+      position:fixed; top:0; left:0; right:0; height:3px; z-index:10;
+      background:-webkit-linear-gradient(left,transparent,#f5a623,#ffca6a,#f5a623,transparent);
+    }
+    .top-bar.success { background:#22c55e; }
+    .top-bar.error { background:#ef4444; }
+
+    /* Brand banner — JoyAutoloader wordmark, offline, no external assets. */
+    .brand-banner {
+      position:fixed; top:0; left:0; right:0; z-index:9; height:34px;
+      display:-webkit-box; display:-webkit-flex; display:flex;
+      -webkit-box-align:center; -webkit-align-items:center; align-items:center;
+      -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center;
+      background:-webkit-linear-gradient(top,rgba(20,14,0,.92),rgba(10,7,0,.70));
+      border-bottom:1px solid rgba(245,166,35,.18);
+      font-size:.72rem; letter-spacing:.14em; text-transform:uppercase; white-space:nowrap;
+    }
+    .brand-banner svg { width:18px; height:18px; display:block; margin-right:.5rem; }
+    .brand-banner .bn-name { color:#f5a623; font-weight:800; }
+    .brand-banner .bn-sub { color:rgba(255,255,255,.60); font-weight:600; margin-left:.5rem; }
+
+    .ghost-float { position:fixed; z-index:1; pointer-events:none; -webkit-animation:ghostDrift 20s ease-in-out infinite; }
+    .ghost-float svg { width:100%; height:100%; filter:drop-shadow(0 0 8px rgba(245,166,35,.3)); }
+    .g1 { width:100px; height:100px; top:8%; right:12%; opacity:.1; -webkit-animation-duration:24s; }
+    .g2 { width:65px; height:65px; bottom:20%; left:8%; opacity:.06; -webkit-animation-delay:-9s; -webkit-animation-duration:30s; }
+    .g3 { width:45px; height:45px; top:40%; right:40%; opacity:.04; -webkit-animation-delay:-16s; -webkit-animation-duration:34s; }
+    @-webkit-keyframes ghostDrift {
+      0%   { -webkit-transform:translate(0,0) rotate(0deg); }
+      20%  { -webkit-transform:translate(-50px,35px) rotate(6deg); }
+      40%  { -webkit-transform:translate(60px,-25px) rotate(-5deg); }
+      60%  { -webkit-transform:translate(-35px,-45px) rotate(4deg); }
+      80%  { -webkit-transform:translate(45px,25px) rotate(-3deg); }
+      100% { -webkit-transform:translate(0,0) rotate(0deg); }
+    }
+
+    main {
+      position:relative; z-index:5;
+      width:100%; height:100%;
+      display:-webkit-box; display:-webkit-flex; display:flex;
+      -webkit-box-orient:vertical; -webkit-flex-direction:column; flex-direction:column;
+      -webkit-box-align:center; -webkit-align-items:center; align-items:center;
+      -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center;
+      padding:5vh 8vw;
+      text-align:center;
+    }
+
+    .hero-ghost-wrap { position:relative; width:80px; height:80px; margin-bottom:2vh; }
+    .hero-ghost-halo {
+      position:absolute; top:-15px; left:-15px; right:-15px; bottom:-15px;
+      border-radius:50%; background:radial-gradient(circle,rgba(245,166,35,.15),transparent 70%);
+      -webkit-animation:haloPulse 3s ease-in-out infinite alternate;
+    }
+    @-webkit-keyframes haloPulse { 0%{opacity:.4;-webkit-transform:scale(.9)} 100%{opacity:1;-webkit-transform:scale(1.1)} }
+    .hero-ghost {
+      position:relative; z-index:1; width:80px; height:80px;
+      filter:drop-shadow(0 0 15px rgba(245,166,35,.4));
+      -webkit-animation:heroFloat 3s ease-in-out infinite;
+    }
+    @-webkit-keyframes heroFloat { 0%{-webkit-transform:translateY(0)} 50%{-webkit-transform:translateY(-6px)} 100%{-webkit-transform:translateY(0)} }
+
+    .brand {
+      font-size:.9rem; font-weight:700; letter-spacing:.35em; text-transform:uppercase;
+      color:#f5a623; margin-bottom:1.5vh;
+    }
+
+    #status {
+      font-size:2.8rem; font-weight:800; letter-spacing:-.02em; line-height:1;
+      margin-bottom:1vh; text-shadow:0 0 40px rgba(245,166,35,.1);
+    }
+    #status .amber { color:#f5a623; }
+    #status.success { color:#22c55e; text-shadow:0 0 40px rgba(34,197,94,.15); }
+    #status.error { color:#ef4444; text-shadow:0 0 40px rgba(239,68,68,.15); }
+    #detail { font-size:1.3rem; font-weight:400; letter-spacing:.06em; color:#fff; margin-bottom:3vh; }
+
+    /* progress */
+    .progress-row {
+      display:-webkit-box; display:-webkit-flex; display:flex;
+      -webkit-box-align:center; -webkit-align-items:center; align-items:center;
+      width:100%; max-width:600px; margin-bottom:2.5vh;
+    }
+    .progress-row > * { margin-left:1.5rem; }
+    .progress-row > *:first-child { margin-left:0; }
+    #progress {
+      -webkit-box-flex:1; -webkit-flex:1; flex:1;
+      height:10px; background:#0a0a0c; border:1px solid rgba(245,166,35,.1);
+      border-radius:5px; overflow:hidden; position:relative;
+    }
+    #progressBar {
+      position:absolute; top:0; left:0; height:100%; width:100%;
+      background:-webkit-linear-gradient(left,#f5a623,#ffca6a);
+      -webkit-transform:scaleX(0); -webkit-transform-origin:left center;
+      -webkit-transition:-webkit-transform .3s ease-out;
+      border-radius:5px;
+      box-shadow:0 0 10px rgba(245,166,35,.3);
+    }
+    #percent { font-size:1.1rem; font-weight:700; color:#f5a623; min-width:4rem; text-align:right; }
+    #progress.success #progressBar { background:-webkit-linear-gradient(left,#16a34a,#22c55e); box-shadow:0 0 10px rgba(34,197,94,.3); }
+    #progress.error #progressBar { background:-webkit-linear-gradient(left,#dc2626,#ef4444); box-shadow:0 0 10px rgba(239,68,68,.3); }
+    #progress.indeterminate #progressBar { -webkit-animation:barPulse 1.2s ease-in-out infinite alternate; }
+    @-webkit-keyframes barPulse { from{opacity:.3} to{opacity:1} }
+
+    #cacheActions { margin-bottom:2.5vh; }
+    .btn-wrap { position:relative; display:inline-block; }
+    .btn-glow {
+      position:absolute; top:-6px; left:-6px; right:-6px; bottom:-6px;
+      border-radius:18px;
+      background:-webkit-linear-gradient(left,rgba(245,166,35,.25),rgba(255,202,106,.15),rgba(245,166,35,.25));
+      -webkit-animation:btnGlow 2s ease-in-out infinite alternate; z-index:0;
+    }
+    @-webkit-keyframes btnGlow { 0%{opacity:.5;-webkit-transform:scale(1)} 100%{opacity:1;-webkit-transform:scale(1.03)} }
+    #cacheButton {
+      position:relative; z-index:1;
+      display:inline-block; padding:1.1rem 4rem; border:0; border-radius:12px;
+      font-size:1.1rem; font-weight:800; letter-spacing:.2em; text-transform:uppercase;
+      color:#1a1200; cursor:pointer; font-family:inherit;
+      background:-webkit-linear-gradient(top left,#ffca6a,#f5a623);
+      box-shadow:0 4px 25px rgba(245,166,35,.25);
+      -webkit-transition:all .2s;
+    }
+    #cacheButton:hover { -webkit-transform:translateY(-3px); box-shadow:0 8px 40px rgba(245,166,35,.35); }
+    #cacheButton:active { -webkit-transform:scale(.97); }
+    #cacheButton:disabled { opacity:.35; cursor:default; -webkit-transform:none; box-shadow:none; }
+    #cacheButton:disabled + .btn-glow, .btn-wrap:first-child #cacheButton:disabled ~ .btn-glow { opacity:0; }
+
+    #logContainer {
+      width:100%; max-width:700px; height:14vh; padding:.8rem 1rem;
+      background:#060608; border:1px solid rgba(245,166,35,.06); border-radius:10px;
+      color:rgba(255,255,255,.9);
+      font-family:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+      font-size:.9rem; line-height:1.6; overflow-y:auto;
+      white-space:pre-wrap; word-wrap:break-word; text-align:left;
+    }
+    #logContainer.error { color:#ef4444; }
+
+    .meta-row {
+      position:fixed; bottom:2.5vh; left:0; right:0; text-align:center;
+      font-size:.7rem; letter-spacing:.15em; text-transform:uppercase;
+      color:rgba(255,255,255,.8);
+    }
+
+    /* corrupt overlay */
+    #cacheCorruptOverlay {
+      position:fixed; top:0; left:0; right:0; bottom:0; z-index:100;
+      background:rgba(0,0,0,.92);
+      display:-webkit-box; display:-webkit-flex; display:flex;
+      -webkit-box-align:center; -webkit-align-items:center; align-items:center;
+      -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center;
+    }
+    #cacheCorruptOverlay .card {
+      background:#121214; border:1px solid rgba(245,166,35,.15);
+      border-radius:16px; max-width:50rem; padding:3rem 4rem; text-align:center;
+    }
+    #cacheCorruptOverlay h2 { font-size:1.6rem; font-weight:800; color:#f5a623; margin-bottom:1.2rem; }
+    #cacheCorruptOverlay p { font-size:1rem; line-height:1.6; color:#fff; margin-bottom:2rem; }
+    #cacheCorruptOverlay .actions { display:-webkit-box; display:-webkit-flex; display:flex; -webkit-box-pack:center; -webkit-justify-content:center; justify-content:center; }
+    #cacheCorruptOverlay .actions > * { margin-left:1rem; }
+    #cacheCorruptOverlay .actions > *:first-child { margin-left:0; }
+    #cacheCorruptOverlay .actions[hidden] { display:none !important; }
+    #cacheCorruptOverlay .btn { font-size:.9rem; font-weight:700; padding:.7rem 1.6rem; border-radius:12px; border:none; cursor:pointer; }
+    #cacheCorruptOverlay .btn.primary { background:#f5a623; color:#1a1200; }
+    #cacheCorruptOverlay .btn.secondary { background:#1c1c1e; color:rgba(235,235,245,.4); }
+
+    [hidden] { display:none !important; }
+  </style>
+</head>
+<body>
+  <div class="bg-grid"></div>
+  <div class="glow glow-1"></div>
+  <div class="glow glow-2"></div>
+  <div class="scanline"></div>
+  <div class="top-bar" id="topLine"></div>
+  <div class="brand-banner"><svg viewBox="0 0 64 64"><path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/><circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/><circle cx="40" cy="31" r="7.2" fill="#fff"/><path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/><path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg><span class="bn-name">JoyAutoloader</span><span class="bn-sub">&mdash; ElNino Offline Jailbreak Super Fast</span></div>
+
+  <div class="ghost-float g1"><svg viewBox="0 0 64 64"><path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/><circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/><circle cx="40" cy="31" r="7.2" fill="#fff"/><path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/><path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="ghost-float g2"><svg viewBox="0 0 64 64"><path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/><circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/><circle cx="40" cy="31" r="7.2" fill="#fff"/><path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/><path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+  <div class="ghost-float g3"><svg viewBox="0 0 64 64"><path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/><circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/><circle cx="40" cy="31" r="7.2" fill="#fff"/><path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/><circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/><path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg></div>
+
+  <main>
+    <div class="hero-ghost-wrap">
+      <div class="hero-ghost-halo"></div>
+      <svg class="hero-ghost" viewBox="0 0 64 64">
+        <path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/>
+        <circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/>
+        <circle cx="40" cy="31" r="7.2" fill="#fff"/>
+        <path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/>
+        <path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+      </svg>
+    </div>
+
+    <div class="brand">ELNINO JAILBREAK &mdash; INSTALL</div>
+
+    <p id="status">Preparing offline cache...</p>
+    <p id="detail">Keep this page open while files are downloaded.</p>
+
+    <div class="progress-row">
+      <div id="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="progressBar"></div>
+      </div>
+      <span id="percent">0%</span>
+    </div>
+
+    <div id="cacheActions">
+      <div class="btn-wrap">
+        <div class="btn-glow"></div>
+        <button type="button" id="cacheButton">START CACHING</button>
+      </div>
+    </div>
+    <div id="logContainer" hidden></div>
+  </main>
+
+  <div class="meta-row"><span>JOYTIME &middot; v[[VERSION_PLACEHOLDER]]</span></div>
+
+  <div id="cacheCorruptOverlay" role="dialog" hidden>
+    <div class="card">
+      <h2 id="repairTitle">WebKit cache corrupted</h2>
+      <p id="repairMessage">Clearing browser data may fix the issue.</p>
+      <div class="actions">
+        <button type="button" id="repair" class="btn primary" hidden>Clear &amp; Retry</button>
+        <button type="button" id="cancelRepair" class="btn secondary">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  'use strict';
+  // Every run of the installer caches and installs again: never skip to the
+  // jailbreak because an earlier release is installed, or a new release could
+  // never replace it.
+  var topLine = document.getElementById('topLine');
+  var status = document.getElementById('status');
+  var repair = document.getElementById('repair');
+  var cache = window.applicationCache;
+  var installing = false, failed = false, downloading = false, cacheReady = false;
+  var version = '[[VERSION_PLACEHOLDER]]';
+  var progress = document.getElementById('progress');
+  var percent = document.getElementById('percent');
+  var detail = document.getElementById('detail');
+  var progressBar = document.getElementById('progressBar');
+  var cacheButton = document.getElementById('cacheButton');
+  var logContainer = document.getElementById('logContainer');
+  var repairOverlay = document.getElementById('cacheCorruptOverlay');
+  var logPos = 0, logXhr = null, logsStopped = false;
+
+  function setProgress(v) {
+    progress.className = '';
+    progress.setAttribute('aria-valuenow', v);
+    progressBar.style.webkitTransform = 'scaleX(' + v / 100 + ')';
+    percent.textContent = v + '%';
+  }
+  function appendLog(m) { logContainer.hidden = false; logContainer.textContent += m; logContainer.scrollTop = logContainer.scrollHeight; }
+  function stopLogs() { logsStopped = true; if (logXhr) logXhr.abort(); }
+  function pollLogs() {
+    if (logsStopped) return;
+    logXhr = new XMLHttpRequest();
+    logXhr.open('GET', '/logs?pos=' + logPos, true);
+    logXhr.timeout = 5000;
+    logXhr.onload = function () {
+      if (logsStopped) return;
+      if (logXhr.status === 200) {
+        if (logXhr.responseText) appendLog(logXhr.responseText);
+        var np = parseInt(logXhr.getResponseHeader('X-Log-Pos'), 10);
+        if (!isNaN(np)) logPos = np;
+      }
+      setTimeout(pollLogs, logXhr.status === 200 ? 100 : 1000);
+    };
+    logXhr.onerror = logXhr.ontimeout = function () { if (!logsStopped) setTimeout(pollLogs, 1000); };
+    logXhr.send();
+  }
+
+  document.getElementById('cancelRepair').onclick = function () { repairOverlay.hidden = true; };
+
+  var match = /PlayStation 5\/(\d+\.\d+)/.exec(navigator.userAgent);
+  var params = location.search ? new URLSearchParams(location.search) : null;
+  var fwArg = params ? params.get('fw') : null;
+  if (!match && fwArg) match = ['PlayStation 5/' + fwArg, fwArg];
+  var fwNum = match ? parseFloat(match[1]) : NaN;
+  var supported = !match || (fwNum >= 14.00 && fwNum <= 14.42);
+  var unsupported = !!match && !supported;
+
+  function fail(msg, offerRepair) {
+    failed = true; stopLogs();
+    status.textContent = msg; status.className = 'error';
+    topLine.className = 'top-bar error';
+    detail.textContent = '';
+    progress.className = 'error'; logContainer.className = 'error';
+    repair.hidden = offerRepair === false;
+    repairOverlay.hidden = repair.hidden;
+  }
+
+  function requestCache() {
+    if (failed || cacheReady || !cache) { appendLog('[DBG] requestCache skip: failed=' + failed + ' ready=' + cacheReady + ' cache=' + !!cache + '\n'); return; }
+    if (downloading) { detail.textContent = 'Already caching...'; return; }
+    appendLog('[DBG] requestCache: calling cache.update(), status=' + cache.status + '\n');
+    status.innerHTML = '<span class="amber">Downloading</span> offline files...';
+    detail.textContent = 'All assets for offline use.';
+    cacheButton.textContent = 'CACHING...'; cacheButton.disabled = true;
+    try { cache.update(); } catch (e) {
+      appendLog('[DBG] cache.update() threw: ' + e.message + ' status=' + cache.status + '\n');
+      if (cache.status === cache.CHECKING || cache.status === cache.DOWNLOADING) { downloading = true; return; }
+      fail('Could not start cache.', false);
+    }
+  }
+  cacheButton.onclick = requestCache;
+
+  /* Every release forms its own AppCache group, and an older release's group
+   * stays on the console after an update. When the browser starts cold it
+   * takes a page from the OLDEST group that has it, so the previous release
+   * would go on opening even after this install. Loading the launcher page
+   * again makes the browser re-check the manifest of the group it was served
+   * from: this installer answers 404 for every older manifest, and that group
+   * is deleted. It has to happen before our own cache is complete, because
+   * a complete cache that is already in memory is found first. */
+  function purgeOldCaches(done) {
+    var purged = 0, rounds = 0, ended = false;
+    function end() {
+      if (ended) return;
+      ended = true;
+      appendLog('[DBG] Old cache groups deleted: ' + purged + '\n');
+      done(purged);
+    }
+    function next() {
+      if (++rounds > 6) { end(); return; }
+      // With AUTOLOAD off the launcher only shows its menu and stays put.
+      var hadAl = false, savedAl = null;
+      try {
+        savedAl = localStorage.getItem('joy_autoload');
+        localStorage.setItem('joy_autoload', 'off');
+        hadAl = true;
+      } catch (e) {}
+      var frame = document.createElement('iframe');
+      var timer, ac = null, over = false;
+      function finish(deleted) {
+        if (over) return;
+        over = true;
+        var st = -1;
+        try { if (ac) st = ac.status; } catch (e) {} // read before the frame goes away
+        clearTimeout(timer); frame.onload = null;
+        document.body.removeChild(frame);
+        try {
+          if (hadAl) {
+            if (savedAl === null) localStorage.removeItem('joy_autoload');
+            else localStorage.setItem('joy_autoload', savedAl);
+          }
+        } catch (e) {}
+        appendLog('[DBG] Old cache check ' + rounds + ': ' + (deleted ? 'old cache deleted' : (st < 0 ? 'no answer' : 'status ' + st)) + '\n');
+        // After a deletion the launcher is asked for again: a release older
+        // than the one just removed may have left a group too.
+        if (deleted) { purged++; setTimeout(next, 100); }
+        else end();
+      }
+      frame.onload = function () {
+        try { ac = frame.contentWindow.applicationCache; } catch (e) {}
+        if (!ac) { finish(false); return; }
+        if (ac.status === ac.UNCACHED) { finish(false); return; } // came from the installer: no old cache has it
+        // It came from a cache: wait for the browser to re-check its manifest.
+        var waited = 0;
+        (function poll() {
+          if (ac.status === ac.OBSOLETE) { finish(true); return; }  // its manifest is not served any more: group deleted
+          waited += 100;
+          if (waited >= 2000) { finish(false); return; }            // still there: not ours to delete
+          setTimeout(poll, 100);
+        })();
+      };
+      timer = setTimeout(function () { finish(false); }, 3000);
+      frame.style.display = 'none';
+      frame.src = '/app/index.html';
+      document.body.appendChild(frame);
+    }
+    // Only while the installer answers: offline, the launcher itself would
+    // be taken from a cache.
+    fetch('/version', { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('not served'); next(); })
+      .catch(function () { end(); });
+  }
+
+  function install() {
+    if (failed || cacheReady || installing) return;
+    cacheReady = true; installing = true; setProgress(100);
+    status.innerHTML = '<span class="amber">Installing...</span>'; detail.textContent = 'Creating shortcut.';
+    fetch('/app/' + version + '/__complete__')
+      .then(function (r) { return r.text(); })
+      .then(function (m) {
+        if (m.trim() !== version) throw new Error('Cache incomplete.');
+        return fetch('/install');
+      })
+      .then(function (r) {
+        if (!r.ok) throw new Error('Install failed.');
+        try { localStorage.removeItem('wkal_pending'); localStorage.removeItem('wkal_exploit'); localStorage.removeItem('joy_installed'); } catch (e) {}
+        // The launcher shows its menu the next time the app opens. With START IN =
+        // NOW it never shows it by itself (no countdown, so no CANCEL): this keeps
+        // the settings reachable.
+        try { localStorage.setItem('joy_menu_once', '1'); } catch (e) {}
+        stopLogs();
+        status.textContent = 'INSTALLED'; status.className = 'success';
+        topLine.className = 'top-bar success';
+        progress.className = 'success';
+        cacheButton.textContent = 'DONE'; cacheButton.disabled = true;
+        // Default ON: right after caching, run the jailbreak immediately.
+        // 'fast'/'xfast' are values stored by older versions and mean ON too.
+        var al = 'normal';
+        try { al = localStorage.getItem('joy_autoload') || 'normal'; } catch(e) {}
+        if (al === 'off') {
+          detail.textContent = 'Opening launcher...';
+          location.replace('/app/index.html');
+        } else {
+          detail.textContent = 'Launching jailbreak...';
+          location.replace('/elnino/index.html?auto=pldmgr');
+        }
+      })
+      .catch(function (e) { fail(e.message); });
+  }
+
+  repair.onclick = function () {
+    if (!confirm('Clear WebKit data and retry?')) return;
+    stopLogs(); repair.disabled = true;
+    status.textContent = 'Clearing...';
+    document.getElementById('repairMessage').textContent = status.textContent;
+    fetch('/clear-webkit-data').then(function (r) {
+      if (!r.ok) throw new Error('Failed.');
+      status.textContent = 'Cleared. Reopening...';
+      document.getElementById('repairMessage').textContent = status.textContent;
+    }).catch(function (e) { status.textContent = e.message; repair.disabled = false; });
+  };
+
+  if (supported) {
+    status.innerHTML = 'Ready to cache for <span class="amber">FW ' + (match ? match[1] : 'detected') + '</span>';
+    detail.textContent = 'Press START CACHING to download all files for offline use.';
+  } else if (unsupported) {
+    status.textContent = 'Unsupported FW ' + match[1]; status.className = 'error';
+    detail.textContent = 'Supported: 14.00 \u2013 14.42';
+    progress.parentNode.style.display = 'none'; cacheButton.style.display = 'none';
+    fetch('/exit').catch(function () {}); return;
+  }
+
+  if (!cache) {
+    status.textContent = 'No AppCache support.'; detail.textContent = '';
+    progress.parentNode.style.display = 'none'; cacheButton.style.display = 'none'; return;
+  }
+
+  detail.textContent = 'Cache status: ' + cache.status + ' (0=UNCACHED,1=IDLE,2=CHECKING,3=DL,4=UPDATEREADY,5=OBSOLETE)';
+  pollLogs();
+  cache.addEventListener('checking', function () {
+    appendLog('[AppCache] Checking manifest...\n');
+  });
+  cache.addEventListener('downloading', function () {
+    downloading = true; cacheButton.textContent = 'CACHING...'; cacheButton.disabled = true;
+    appendLog('[AppCache] Downloading...\n');
+  });
+  cache.addEventListener('progress', function (e) {
+    if (failed || cacheReady) return;
+    if (e.total > 0) setProgress(Math.min(99, Math.round(e.loaded * 100 / e.total)));
+    else { progress.className = 'indeterminate'; progressBar.style.webkitTransform = 'scaleX(1)'; percent.textContent = '...'; }
+  });
+  cache.addEventListener('cached', function () { appendLog('[AppCache] cached event\n'); downloading = false; install(); });
+  cache.addEventListener('noupdate', function () { appendLog('[AppCache] noupdate event\n'); downloading = false; install(); });
+  cache.addEventListener('updateready', function () {
+    if (installing || failed || cacheReady) return; downloading = false;
+    if (cache.status === cache.UPDATEREADY) { try { cache.swapCache(); } catch (e) {} }
+    install();
+  });
+  cache.addEventListener('updateready', function () { appendLog('[AppCache] updateready event\n'); });
+  cache.addEventListener('error', function () {
+    appendLog('[AppCache] ERROR event, downloading=' + downloading + '\n');
+    if (failed || cacheReady || installing) return;
+    if (downloading) fail('Cache download failed.'); else fail('Cache check failed.', false);
+  });
+  cache.addEventListener('obsolete', function () {
+    appendLog('[AppCache] obsolete event\n');
+    if (failed || cacheReady || installing) return;
+    status.textContent = 'Cache superseded. Re-run installer.';
+  });
+  setTimeout(function () { if (!cacheReady && !failed) { status.textContent = 'Taking long...'; detail.textContent = 'Keep this page open.'; } }, 120000);
+  if (cache.status === cache.IDLE || cache.status === cache.UPDATEREADY) {
+    appendLog('[DBG] Cache already IDLE/UPDATEREADY (' + cache.status + '), going to install\n');
+    if (cache.status === cache.UPDATEREADY) { try { cache.swapCache(); } catch(e) {} }
+    install();
+  } else {
+    detail.textContent = 'Checking for an older version...';
+    purgeOldCaches(function () { setTimeout(requestCache, 300); });
+  }
+}());
+</script>
+</body>
+</html>

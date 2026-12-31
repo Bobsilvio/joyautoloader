@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="JoyAutoloader — ElNino Offline Jailbreak, Super Fast">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0c0a07"/>
+      <stop offset="0.55" stop-color="#0a0a0c"/>
+      <stop offset="1" stop-color="#000000"/>
+    </linearGradient>
+    <radialGradient id="glowA" cx="0.82" cy="0.18" r="0.6">
+      <stop offset="0" stop-color="#f5a623" stop-opacity="0.35"/>
+      <stop offset="0.5" stop-color="#f5a623" stop-opacity="0.06"/>
+      <stop offset="1" stop-color="#f5a623" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowB" cx="0.1" cy="0.95" r="0.7">
+      <stop offset="0" stop-color="#ffca6a" stop-opacity="0.14"/>
+      <stop offset="1" stop-color="#ffca6a" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="amber" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#ffd27a"/>
+      <stop offset="0.5" stop-color="#f5a623"/>
+      <stop offset="1" stop-color="#e8880f"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#d9d9e0"/>
+    </linearGradient>
+    <linearGradient id="topbar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f5a623" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#ffca6a" stop-opacity="1"/>
+      <stop offset="1" stop-color="#f5a623" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="1.3" cy="1.3" r="1.3" fill="#f5a623" fill-opacity="0.10"/>
+    </pattern>
+    <filter id="soft" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <filter id="tileGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="22"/>
+    </filter>
+    <clipPath id="round"><rect x="0" y="0" width="1200" height="360" rx="26"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#round)">
+    <rect width="1200" height="360" fill="url(#bg)"/>
+    <rect width="1200" height="360" fill="url(#dots)"/>
+    <rect width="1200" height="360" fill="url(#glowA)"/>
+    <rect width="1200" height="360" fill="url(#glowB)"/>
+
+    <g fill="#f5a623" fill-opacity="0.05">
+      <path transform="translate(905,-30) scale(7)" d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z"/>
+    </g>
+
+    <rect x="0" y="0" width="1200" height="3" fill="url(#topbar)"/>
+
+    <ellipse cx="250" cy="180" rx="150" ry="150" fill="#f5a623" fill-opacity="0.18" filter="url(#tileGlow)"/>
+    <rect x="136" y="66" width="228" height="228" rx="50" fill="#0e0d10" stroke="#f5a623" stroke-opacity="0.35" stroke-width="2"/>
+    <g transform="translate(166,96) scale(2.6)">
+      <path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="url(#amber)"/>
+      <circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/>
+      <circle cx="40" cy="31" r="7.2" fill="#fff"/>
+      <path d="M40 31V25.6" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/>
+      <path d="M40 31H44.4" stroke="#1a1200" stroke-width="2.3" stroke-linecap="round"/>
+      <circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/>
+      <path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    </g>
+
+    <g font-family="'Segoe UI',Roboto,Helvetica,Arial,sans-serif">
+      <text x="430" y="182" font-size="78" font-weight="800" letter-spacing="-1">
+        <tspan fill="url(#amber)">Joy</tspan><tspan fill="url(#word)">Autoloader</tspan>
+      </text>
+      <text x="434" y="224" font-size="19" font-weight="700" letter-spacing="4.5" fill="#f5a623">ELNINO OFFLINE JAILBREAK &#183; SUPER FAST</text>
+
+      <g font-size="18" font-weight="700" letter-spacing="1">
+        <rect x="434" y="250" width="104" height="38" rx="19" fill="#f5a623"/>
+        <text x="486" y="275" text-anchor="middle" fill="#1a1200">PS5</text>
+
+        <rect x="550" y="250" width="196" height="38" rx="19" fill="none" stroke="#f5a623" stroke-opacity="0.6" stroke-width="1.5"/>
+        <text x="648" y="275" text-anchor="middle" fill="#ffd27a">FW 14.00&#8211;14.42</text>
+
+        <rect x="758" y="250" width="134" height="38" rx="19" fill="none" stroke="#f5a623" stroke-opacity="0.6" stroke-width="1.5"/>
+        <text x="825" y="275" text-anchor="middle" fill="#ffd27a">OFFLINE</text>
+
+        <rect x="904" y="250" width="182" height="38" rx="19" fill="none" stroke="#f5a623" stroke-opacity="0.6" stroke-width="1.5"/>
+        <text x="995" y="275" text-anchor="middle" fill="#ffd27a">SELF-UPDATE</text>
+      </g>
+    </g>
+
+    <rect x="0.5" y="0.5" width="1199" height="359" rx="26" fill="none" stroke="#f5a623" stroke-opacity="0.22" stroke-width="1"/>
+  </g>
+</svg>

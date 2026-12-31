@@ -1,0 +1,40 @@
+# Native and downloaded binaries
+*.elf
+*.bin
+*.o
+!third_party/elnino/payloads/pldmgr_v0.6.7.elf
+!third_party/elnino/elfldr.elf
+
+# Generated installer registry, version and metadata
+include/file_registry.h
+include/file_registry.c
+include/.file_registry.stamp
+include/wkali_version.h
+assets/param.json
+frontend/installer-page/logo.svg
+frontend/dist/
+
+# assets/icon0.png and assets/icon.ico are committed on purpose: they are
+# rendered from assets/elnino-shortcut-logo.webp via `make regen-icons`,
+# which needs Pillow, not installed in the SDK Docker image used for CI
+# release builds. Regenerate and commit them by hand after the artwork
+# changes; the normal build only creates them if they are missing.
+
+# Build inputs and packaging outputs
+build/
+dist/
+joyautoloader-elnino_v*.elf
+
+# OS / Python / logs / local references
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc
+*.log
+.for_reference/
+
+# Build-only loader framework: kept on disk, not published
+/third_party/ps5-webkit-remote-loader/
+
+# Release artifact (generated at release time)
+repo.json
