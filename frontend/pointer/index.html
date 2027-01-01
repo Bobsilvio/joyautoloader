@@ -347,7 +347,9 @@
     var PLDMGR_NAME = 'pldmgr_v0.6.7.elf';
     var PLDMGR_FILE = 'file:/data/joyautoloader/' + PLDMGR_NAME;
 
+    var jbActive = false;
     function showAlreadyActive() {
+      jbActive = true;
       countdown = null;
       status.innerHTML = '<span class="success">Jailbreak Active</span>';
       detail.textContent = 'Already running — nothing to do.';
@@ -366,6 +368,7 @@
     }
 
     function goJB() {
+      if (jbActive) return;
       location.replace('/elnino/index.html?auto=pldmgr');
     }
 

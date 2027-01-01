@@ -424,13 +424,10 @@
         // 'fast'/'xfast' are values stored by older versions and mean ON too.
         var al = 'normal';
         try { al = localStorage.getItem('joy_autoload') || 'normal'; } catch(e) {}
-        if (al === 'off') {
-          detail.textContent = 'Opening launcher...';
-          location.replace('/app/index.html');
-        } else {
-          detail.textContent = 'Launching jailbreak...';
-          location.replace('/elnino/index.html?auto=pldmgr');
-        }
+        // Always go through the launcher: it checks whether the jailbreak
+        // is already active and skips the chain when it is.
+        detail.textContent = 'Opening launcher...';
+        location.replace('/app/index.html');
       })
       .catch(function (e) { fail(e.message); });
   }

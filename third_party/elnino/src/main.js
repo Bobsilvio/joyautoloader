@@ -140,6 +140,15 @@ async function main() {
   show_success();
   logger.info(`pid = ${result.verdict}`);
 
+  // When the jailbreak was already active, stay on this page with a green
+  // banner instead of loading Payload Manager again.
+  if (result.verdict && result.verdict.indexOf('ALREADY_JAILBROKEN') === 0) {
+    logger.info('Jailbreak already active — staying on this page.');
+    const banner = document.getElementById('success-banner');
+    if (banner) banner.textContent = 'Jailbreak Active — already running, nothing to do.';
+    return;
+  }
+
   // After the jailbreak, with ?auto=pldmgr (set by this project's pointer
   // page): hand Payload Manager to elfldr through its ?uri= endpoint; see
   // src/post-jailbreak.js. elfldr takes the payload from this page's origin
