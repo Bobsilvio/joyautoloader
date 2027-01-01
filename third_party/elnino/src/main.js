@@ -86,27 +86,27 @@ async function main() {
   if (!fw_supported) {
     const list =
       typeof SUPPORTED_FIRMWARES !== 'undefined' ? SUPPORTED_FIRMWARES.join(', ') : '(none)';
-    logger.info(`Firmware ${FW_VERSION} is not supported by ElNino.`);
-    logger.info(`Supported firmwares: ${list}.`);
+    logger.info(`Firmware ${FW_VERSION} is not supported.`);
+    logger.info(`Supported: ${list}.`);
     set_status('Unsupported firmware');
     return;
   }
 
-  logger.info(`Detected PS5 firmware ${FW_VERSION} — supported.`);
+  logger.info(`PS5 firmware ${FW_VERSION} — supported`);
 
   await load_script(`src/firmware/offsets/${FW_VERSION}.js`);
   if (typeof OFFSETS === 'undefined' || OFFSETS.firmware !== FW_VERSION) {
     throw new Error(`Offsets do not match firmware ${FW_VERSION}`);
   }
   if (OFFSETS.calibrated === false) {
-    logger.info(`offsets: placeholder values for ${FW_VERSION}`);
+    logger.info(`Offsets: using defaults for ${FW_VERSION}`);
   }
   await load_script(`src/firmware/calibration/${FW_VERSION}.js`);
   if (typeof GEOMETRY === 'undefined' || GEOMETRY.firmware !== FW_VERSION) {
     throw new Error(`Calibration does not match firmware ${FW_VERSION}`);
   }
   if (!GEOMETRY.calibrated) {
-    logger.info(`geometry: placeholder values for ${FW_VERSION}`);
+    logger.info(`Geometry: using defaults for ${FW_VERSION}`);
   }
   await load_script('src/firmware/impl.js');
   await load_script('src/webkit/arw.js');
@@ -138,12 +138,15 @@ async function main() {
   }
 
   show_success();
-  logger.info(`pid = ${result.verdict}`);
+  var verdictHuman = result.verdict;
+  if (verdictHuman && verdictHuman.indexOf('ALREADY_JAILBROKEN') === 0) verdictHuman = 'Already jailbroken';
+  else if (verdictHuman) verdictHuman = 'Jailbreak successful (pid ' + verdictHuman.replace(/\|.*/, '') + ')';
+  logger.info(verdictHuman);
 
   // When the jailbreak was already active, stay on this page with a green
   // banner instead of loading Payload Manager again.
   if (result.verdict && result.verdict.indexOf('ALREADY_JAILBROKEN') === 0) {
-    logger.info('Jailbreak already active — staying on this page.');
+    logger.info('Nothing to do — your PS5 is already unlocked.');
     const banner = document.getElementById('success-banner');
     if (banner) banner.textContent = 'Jailbreak Active — already running, nothing to do.';
     return;

@@ -308,10 +308,10 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
                 if (mem_mode == MHD_RESPMEM_MUST_FREE) free(payload);
                 payload = copy;
                 mem_mode = MHD_RESPMEM_MUST_FREE;
-                char *attribute = strstr(copy, " manifest=\"/cache-");
+                char *attribute = strstr(copy, " manifest=\"/cache.");
                 if (attribute) {
-                    /* The attribute value is "/cache-<version>.appcache"; skip
-                     * its opening quote and blank out up to the closing one. */
+                    /* Blank out the manifest attribute so AppCache does not
+                     * start on unsupported firmwares. */
                     char *end = strchr(attribute + strlen(" manifest=\"/"), '"');
                     if (end) memset(attribute, ' ', end - attribute + 1);
                 }

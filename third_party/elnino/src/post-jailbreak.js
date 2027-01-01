@@ -87,7 +87,7 @@ async function post_jailbreak_handoff() {
   const started = Date.now();
   while ((await elfldr_answers()) === false) {
     if (Date.now() - started >= ELFLDR_RETRY_MS) {
-      logger.info('elfldr is not answering yet: asking for Payload Manager anyway.');
+      logger.info('ELF loader not ready yet — loading Payload Manager anyway');
       break;
     }
     await sleep_ms(ELFLDR_PROBE_MS);
@@ -96,8 +96,8 @@ async function post_jailbreak_handoff() {
   const target = ELFLDR + '/?uri=' +
     encodeURIComponent(fromFile ? PLDMGR_FILE : new URL(PLDMGR_ELF, location.href).href);
   logger.info(fromFile
-    ? 'Loading Payload Manager from the file the installer stored on the console.'
-    : 'Loading Payload Manager the way upstream does: elfldr downloads it itself.');
-  logger.info('via elfldr: ' + target);
+    ? 'Loading Payload Manager from console storage'
+    : 'Loading Payload Manager from network');
+  logger.info('Opening Payload Manager...');
   window.location.href = target;
 }

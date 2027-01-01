@@ -5,12 +5,10 @@ Generate a C file registry + AppCache manifest from a dist directory.
 Scans <dist_dir> recursively and produces:
   - <header_out>  : file_registry.h  (FileEntry struct + extern table)
   - <source_out>  : file_registry.c  (byte arrays + lookup function)
-  - <dist_dir>/cache-<version>.appcache  (AppCache manifest listing all files)
+  - <dist_dir>/cache.appcache  (AppCache manifest listing all files)
 
-The manifest filename carries the build version. Every release therefore
-forms a brand-new AppCache group instead of updating the previous one, so a
-stale or half-updated cache from an older build can never keep serving old
-pages; the legacy /cache.appcache path 404s and makes old groups obsolete.
+The manifest has a fixed name so there is only one AppCache cache group.
+The version comment inside the manifest triggers re-download on updates.
 
 Usage: gen_file_registry.py <dist_dir> <header_out> <source_out>
 """
@@ -195,7 +193,7 @@ def main():
     for root, dirs, names in os.walk(dist_dir):
         dirs.sort()
         for name in sorted(names):
-            if name.startswith("cache-") and name.endswith(".appcache"):
+            if name.endswith(".appcache"):
                 continue  # regenerated below
             full = os.path.join(root, name)
             rel = os.path.relpath(full, dist_dir).replace(os.sep, "/")
@@ -204,9 +202,9 @@ def main():
             files.append((f"/{rel}", full))
     files.sort(key=lambda f: f[0])
 
-    # Write the versioned AppCache manifest into the dist dir and include it
-    # in the registry. Versioned name = new cache group per release.
-    manifest_name = f"cache-{version}.appcache"
+    # Write the AppCache manifest with a fixed name so there is only one cache
+    # group. The version comment inside the manifest triggers re-download.
+    manifest_name = "cache.appcache"
     manifest_path = os.path.join(dist_dir, manifest_name)
     with open(manifest_path, "w") as f:
         f.write(build_manifest(files, version, version_info["build_time"],

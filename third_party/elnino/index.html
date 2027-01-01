@@ -16,7 +16,7 @@
     <main class="page">
       <header class="intro">
         <div class="brand-row">
-          <svg class="project-logo" viewBox="0 0 64 64" width="50" height="50">
+          <svg class="project-logo" viewBox="0 0 64 64" width="72" height="72">
             <path d="M12 51V30A20 20 0 0152 30v21q0 4.5-3.4 1.7L45.5 50l-3.1 2.7q-3.6 3.1-7.2 0L32 50l-3.2 2.7q-3.6 3.1-7.2 0L18.5 50l-3.1 2.7Q12 55.5 12 51z" fill="#f5a623"/>
             <circle cx="24" cy="31" r="6" fill="#fff"/><circle cx="25.6" cy="31.8" r="3" fill="#1a1200"/>
             <circle cx="40" cy="31" r="7.2" fill="#fff"/>
@@ -25,11 +25,8 @@
             <circle cx="40" cy="31" r="1.4" fill="#FF6B5E"/>
             <path d="M27 41.5Q32 45.5 37 41.5" stroke="#1a1200" stroke-width="2.4" fill="none" stroke-linecap="round"/>
           </svg>
-          <div class="brand-copy">
-            <h1>ElNino Jailbreak</h1>
-            <p class="version-tag" style="margin:0;font-size:.85rem;opacity:.6">v[[VERSION_PLACEHOLDER]]</p>
-            <p class="fw-detect" id="fw-detect" aria-live="polite" hidden>Detecting firmware…</p>
-          </div>
+          <h1>ElNino Jailbreak</h1>
+          <p class="fw-detect" id="fw-detect" aria-live="polite" hidden>Detecting firmware…</p>
         </div>
       </header>
 
@@ -40,6 +37,7 @@
       </section>
 
       <p id="success-banner" class="success-banner" role="status" hidden></p>
+      <p class="version-bottom" id="version-bottom">v[[VERSION_PLACEHOLDER]]</p>
 
       <div id="restart-banner" class="restart-banner" role="alert" hidden>
         <p>Something failed &mdash; please <strong>restart your PS5</strong> and reload this page to try again.</p>

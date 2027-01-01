@@ -12,19 +12,30 @@ const logger = {
     this.log('[-]', msg);
   },
 
+  _phase(msg) {
+    var s = String(msg);
+    if (s.indexOf('Already jailbroken') >= 0 || s.indexOf('Jailbreak successful') >= 0) return 'log-pid';
+    if (s.indexOf('\u2713') >= 0) return 'log-ok';
+    if (s.indexOf('Kernel') >= 0 || s.indexOf('Code execution') >= 0) return 'log-kern';
+    if (s.indexOf('Font') >= 0 || s.indexOf('Native code') >= 0 || s.indexOf('Switching') >= 0) return 'log-font';
+    if (s.indexOf('firmware') >= 0 || s.indexOf('Geometry') >= 0 || s.indexOf('Offsets') >= 0 || s.indexOf('Browser') >= 0) return 'log-info';
+    if (s.indexOf('Payload Manager') >= 0 || s.indexOf('ELF loader') >= 0) return 'log-pld';
+    if (s.indexOf('Nothing to do') >= 0 || s.indexOf('unlocked') >= 0) return 'log-pid';
+    return '';
+  },
+
   log(prefix, msg) {
     if (this.console) {
       const line = `${prefix} ${String(msg).replace(/\n/g, `\n${prefix} `)}\n`;
+      const span = document.createElement('span');
       if (prefix === '[-]') {
-        // Negative/error lines render red, and a restart notice is surfaced.
-        const span = document.createElement('span');
         span.className = 'log-err';
-        span.textContent = line;
-        this.console.appendChild(span);
         this.restart_notice();
       } else {
-        this.console.append(line);
+        span.className = this._phase(msg);
       }
+      span.textContent = line;
+      this.console.appendChild(span);
       this.console.scrollTop = this.console.scrollHeight;
     }
 
@@ -71,34 +82,34 @@ function log(message) {
 // roughly by when they happen so the screen reads top-to-bottom.
 const SCREEN_STEPS = [
   // ── WebKit / arbitrary R/W ──
-  ['LOAD_ENTER', 'WebKit: bootstrap'],
-  ['STRING_SCAN', 'WebKit: heap groom'],
-  ['CAL_TARGET', 'WebKit: heap calibrated'],
-  ['RESOLVE', 'WebKit: R/W primitive ready'],
+  ['LOAD_ENTER', 'Exploit bootstrap'],
+  ['STRING_SCAN', 'Memory prepared'],
+  ['CAL_TARGET', 'Memory calibrated'],
+  ['RESOLVE', 'Memory access ready'],
   // ── FontRanges client walk / native handoff ──
-  ['BUCKET-COUNT', 'FontRanges: client buckets harvested'],
-  ['OBSERVER', 'FontRanges: observer client found'],
-  ['HANDOFF_BEGIN', 'FontRanges: native handoff begin'],
-  ['HANDOFF_READY', 'FontRanges: native handoff ready'],
+  ['BUCKET-COUNT', 'Font engine scanned'],
+  ['OBSERVER', 'Font observer found'],
+  ['HANDOFF_BEGIN', 'Switching to native code'],
+  ['HANDOFF_READY', 'Native code ready'],
   // ── Kernel ──
-  ['p12proc-allproc', 'Kernel: process table located'],
-  ['p12esc2-root', 'Kernel: root credentials'],
-  ['p12esc-root', 'Kernel: root credentials'],
-  ['p12esc2-proc', 'Kernel: process credentials'],
-  ['p12esc-proc', 'Kernel: process credentials'],
-  ['p12esc2-sdk-rw', 'Kernel: read/write established'],
-  ['p12fd-cpupin', 'Kernel: CPU affinity pinned'],
+  ['p12proc-allproc', 'Kernel: process table found'],
+  ['p12esc2-root', 'Kernel: root access'],
+  ['p12esc-root', 'Kernel: root access'],
+  ['p12esc2-proc', 'Kernel: process unlocked'],
+  ['p12esc-proc', 'Kernel: process unlocked'],
+  ['p12esc2-sdk-rw', 'Kernel: read/write ready'],
+  ['p12fd-cpupin', 'Kernel: CPU locked'],
   // ── jitshm RWX code execution ──
-  ['p12fd-jitshm533', 'jitshm: create'],
-  ['p12fd-jitshm534', 'jitshm: RWX alias'],
-  ['p12esc2-jitshm-exec', 'jitshm: code execution proven'],
-  ['p12esc2-ld-jx-rwx', 'jitshm: RWX mapping ready'],
+  ['p12fd-jitshm533', 'Code execution: memory allocated'],
+  ['p12fd-jitshm534', 'Code execution: write access'],
+  ['p12esc2-jitshm-exec', 'Code execution: confirmed'],
+  ['p12esc2-ld-jx-rwx', 'Code execution: mapping ready'],
   // ── ELF payload ──
-  ['p12esc2-pa-ready', 'ELF: payload args ready'],
-  ['p12esc2-elx-fetch', 'ELF: downloaded'],
-  ['p12esc2-elx-loaded', 'ELF: image loaded'],
-  ['p12esc2-elf-exec', 'ELF: executed'],
-  ['p12esc2-elx-ret', 'ELF: entry returned'],
+  ['p12esc2-pa-ready', 'Payload: prepared'],
+  ['p12esc2-elx-fetch', 'Payload: downloaded'],
+  ['p12esc2-elx-loaded', 'Payload: loaded into memory'],
+  ['p12esc2-elf-exec', 'Payload: launched'],
+  ['p12esc2-elx-ret', 'Payload: running'],
 ];
 
 const screen_shown = new Set();
@@ -269,7 +280,8 @@ const version = {
   init() {
     const ua = navigator.userAgent;
 
-    logger.info(`Agent: ${ua}`);
+    var browserMatch = /WebKit\/(\S+)/.exec(ua);
+    logger.info('Browser: WebKit ' + (browserMatch ? browserMatch[1] : 'unknown'));
 
     const match = /PlayStation\s+(\d+)[/ ](\d+)\.(\d+)/.exec(ua);
     if (!match) {

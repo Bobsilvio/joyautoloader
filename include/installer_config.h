@@ -10,7 +10,7 @@
 #define INSTALLER_ICON0_PNG "assets/icon0.png"
 /* The manifest is versioned per build; simulate_corrupt compares an exact
  * route, so hand it this build's manifest path. */
-#define INSTALLER_CACHE_MANIFEST_ROUTE "/cache-" WKAL_FULL_VERSION ".appcache"
+#define INSTALLER_CACHE_MANIFEST_ROUTE "/cache.appcache"
 /* Payload Manager, cached by the mirror under payloads/ and also written to
  * the console's disk at every /install: elfldr cannot read the browser's
  * AppCache, so after an offline jailbreak the page has elfldr load this file
