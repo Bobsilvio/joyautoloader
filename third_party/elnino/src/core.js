@@ -137,10 +137,8 @@ function screen_step(tag, data) {
       const fkey = 'FAIL:' + what;
       if (screen_shown.has(fkey)) return; // one failure line per step
       screen_shown.add(fkey);
-      // For PROBE-POST/PRE the data is "name|extra" — show just the extra as the reason.
-      const detail = tag === 'PROBE-POST' || tag === 'PROBE-PRE' ? d.slice(d.indexOf('|') + 1) : d;
-      const reason = String(detail).slice(0, 90).trim();
-      logger.error(`\u2717 ${what}${reason ? ' \u2014 ' + reason : ''}`);
+      if (tag === 'VERDICT') return; // main.js handles the verdict with a human message
+      logger.error(`\u2717 ${what}`);
       return;
     }
 

@@ -133,7 +133,19 @@ async function main() {
   if (window.__stopElapsedTimer) window.__stopElapsedTimer();
 
   if (!result.ok) {
-    logger.error(`verdict: ${result.verdict}`);
+    var failTag = (result.verdict || '').replace(/\|.*/, '');
+    var failMsg = 'Exploit failed — restart your PS5 and try again.';
+    if (failTag.indexOf('PIPE_SLOT') >= 0 || failTag.indexOf('PIPE_FAIL') >= 0)
+      failMsg = 'Race condition — restart your PS5 and try again.';
+    else if (failTag.indexOf('GETCONTEXT') >= 0 || failTag.indexOf('STAGE_BOOT') >= 0 || failTag.indexOf('STAGE_STOP') >= 0)
+      failMsg = 'Bootstrap failed — restart your PS5 and try again.';
+    else if (failTag.indexOf('GPU') >= 0)
+      failMsg = 'GPU setup failed — restart your PS5 and try again.';
+    else if (failTag.indexOf('UCRED') >= 0 || failTag.indexOf('PROC_BAD') >= 0)
+      failMsg = 'Privilege escalation failed — restart your PS5 and try again.';
+    else if (failTag.indexOf('VMSPACE') >= 0 || failTag.indexOf('MMAP') >= 0 || failTag.indexOf('MLOCK') >= 0)
+      failMsg = 'Memory setup failed — restart your PS5 and try again.';
+    logger.error(failMsg);
     return;
   }
 
