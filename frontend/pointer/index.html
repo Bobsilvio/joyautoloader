@@ -328,6 +328,7 @@
     // Set by the installer page at every install, removed here the first time it is read.
     var MENU_KEY = 'joy_menu_once';
     var DELAYS = [0, 3, 5];
+    var MY_VERSION = '[[VERSION_PLACEHOLDER]]';
     // Default ON: opening the app runs the jailbreak after the start delay.
     // The selector below can still switch it OFF (menu only). 'fast' and
     // 'xfast' are values stored by older versions, which had a second "fast"
@@ -453,14 +454,45 @@
     var delay = getDelay();
     if (delay > 0) menuOnce = false;
     wireSelectors();
-    if (purgeMode) { initMenu(); }
-    else {
-      // Check if jailbreak is already active before starting countdown or menu.
-      checkElfldr(function (active) {
-        if (active) { showAlreadyActive(); return; }
-        if (alMode === 'normal' && !menuOnce) startCountdown(delay); else initMenu();
-      });
+
+    function boot() {
+      if (purgeMode) { initMenu(); }
+      else {
+        checkElfldr(function (active) {
+          if (active) { showAlreadyActive(); return; }
+          if (alMode === 'normal' && !menuOnce) startCountdown(delay); else initMenu();
+        });
+      }
     }
+
+    // Before anything: check if the server has a newer version.
+    // If yes, redirect to the installer to update the cache.
+    // Timeout 1.5s: if the server is not up (offline), just boot normally.
+    (function checkVersion() {
+      var done = false;
+      var timer = setTimeout(function () { done = true; boot(); }, 1500);
+      try {
+        fetch('/version', { cache: 'no-store' })
+          .then(function (r) { return r.text(); })
+          .then(function (sv) {
+            if (done) return;
+            done = true; clearTimeout(timer);
+            sv = sv.trim();
+            if (sv && sv !== MY_VERSION) {
+              location.replace('/index.html');
+            } else {
+              boot();
+            }
+          })
+          .catch(function () {
+            if (done) return;
+            done = true; clearTimeout(timer);
+            boot();
+          });
+      } catch (e) {
+        if (!done) { done = true; clearTimeout(timer); boot(); }
+      }
+    }());
   }());
   </script>
 </body>
