@@ -347,24 +347,25 @@
     var PLDMGR_NAME = 'pldmgr_v0.6.7.elf';
     var PLDMGR_FILE = 'file:/data/joyautoloader/' + PLDMGR_NAME;
 
+    function showAlreadyActive() {
+      countdown = null;
+      status.innerHTML = '<span class="success">Jailbreak Active</span>';
+      detail.textContent = 'Already running — nothing to do.';
+      actions.hidden = true;
+      document.querySelector('.autoload-row').style.display = 'none';
+      document.getElementById('delayRow').style.display = 'none';
+    }
+
+    function checkElfldr(cb) {
+      // Async fetch with CORS — elfldr sends CORS headers.
+      var done = false;
+      var timer = setTimeout(function () { if (!done) { done = true; cb(false); } }, 500);
+      fetch(ELFLDR + '/', { mode: 'cors', cache: 'no-store' })
+        .then(function () { if (!done) { done = true; clearTimeout(timer); cb(true); } })
+        .catch(function () { if (!done) { done = true; clearTimeout(timer); cb(false); } });
+    }
+
     function goJB() {
-      // If elfldr is already listening, the jailbreak is done: show success
-      // and stay on this page.
-      var x = new XMLHttpRequest();
-      try {
-        x.open('GET', ELFLDR + '/', false);
-        x.timeout = 300;
-        x.send(null);
-      } catch (e) { /* elfldr not running */ }
-      if (x.status === 200) {
-        countdown = null;
-        status.innerHTML = '<span class="success">Jailbreak Active</span>';
-        detail.textContent = 'Already running — nothing to do.';
-        actions.hidden = true;
-        document.querySelector('.autoload-row').style.display = 'none';
-        document.getElementById('delayRow').style.display = 'none';
-        return;
-      }
       location.replace('/elnino/index.html?auto=pldmgr');
     }
 
@@ -449,7 +450,14 @@
     var delay = getDelay();
     if (delay > 0) menuOnce = false;
     wireSelectors();
-    if (alMode === 'normal' && !menuOnce && !purgeMode) startCountdown(delay); else initMenu();
+    if (purgeMode) { initMenu(); }
+    else {
+      // Check if jailbreak is already active before starting countdown or menu.
+      checkElfldr(function (active) {
+        if (active) { showAlreadyActive(); return; }
+        if (alMode === 'normal' && !menuOnce) startCountdown(delay); else initMenu();
+      });
+    }
   }());
   </script>
 </body>
