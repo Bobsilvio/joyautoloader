@@ -18,7 +18,7 @@ caches ElNino without requiring user intervention.
 The cached tree has three parts: the installer page itself, a stable pointer
 page used as the homescreen shortcut's target, and the mirrored ElNino chain
 under `/elnino/` (including Payload Manager under `/elnino/payloads/`). All of
-it is pre-cached via HTML5 AppCache (`cache-<version>.appcache`) and requested
+it is pre-cached via HTML5 AppCache (`cache.appcache`) and requested
 via standard relative URLs, so nothing needs the network once installed.
 Opening the app runs the jailbreak automatically (autoload defaults to ON); the
 pointer page keeps a START button and an ON/OFF selector for manual control,
@@ -72,7 +72,7 @@ The installation and dispatch flow is fully automated:
 1. The installer page loads. On supported firmware (14.00-14.42), the cache
    an older release left behind is deleted first (see below), then caching
    starts immediately without user intervention.
-2. The server withholds `manifest="/cache-<version>.appcache"` only when the
+2. The server withholds `manifest="/cache.appcache"` only when the
    requesting firmware is unsupported, stopping AppCache before it begins.
    Supported firmwares are served with the attribute immediately.
 3. The ElNino mirror is downloaded whole into AppCache.
@@ -86,23 +86,21 @@ The installation and dispatch flow is fully automated:
    Payload Manager: the page has elfldr load the stored file.
 
 The server's only selection logic is deciding per request whether to include
-the `manifest="/cache-<version>.appcache"` attribute on `/index.html`. It
-stores no selection state in memory or C variables; `firmware_supported()` in
+the `manifest="/cache.appcache"` attribute on `/index.html`. It stores no
+selection state in memory or C variables; `firmware_supported()` in
 `src/http_server.c` is a pure firmware-range check (14.00-14.42).
 
-The manifest filename carries the build version, so every release forms a
-brand-new AppCache group instead of updating the previous one, and a
-half-updated cache from an older build can never be completed. The group an
-older release left behind is deleted by the installer page itself, before it
-starts its own download: the browser takes a page from the oldest group that
-has it when it starts cold, so that group would have gone on serving the old
-release. The page loads the cached launcher (`/app/index.html`, with AUTOLOAD
-switched off for a moment so that it only shows its menu), which makes the
-browser re-check the manifest of the group it came from; this installer serves
-only its own `/cache-<version>.appcache` and answers 404 for every other, and
-a 404 on a manifest makes the browser delete that group. A complete cache of
-the current release would be found first, which is why the installer page
-never skips the download: every run of the installer caches and installs again.
+The manifest uses a fixed filename (`cache.appcache`) with the build version
+as a comment inside it. Every release updates the same AppCache group instead
+of creating a new one, so there is only ever one cache group and no stale
+entries from older releases. Requests for old versioned manifest names
+(`cache-*.appcache`, used before v2.32) receive a valid but empty manifest,
+which makes the browser clear any leftover cache group from those releases.
+
+The launcher page (`/app/index.html`) checks the server's `/version` endpoint
+on load. If the server reports a different version from the cached one, the
+launcher redirects to the installer page so the cache is updated before the
+jailbreak starts.
 
 ## Build
 
@@ -140,7 +138,7 @@ The cache layout is:
 ```text
 /index.html                       installer/cache entry
 /logo.svg                         installer logo asset
-/cache-<version>.appcache         generated manifest (new group per release)
+/cache.appcache                   generated manifest (version as comment)
 /app/index.html                   stable homescreen pointer
 /app/<version>/__complete__       version marker, last in CACHE
 /elnino/index.html               mirrored ElNino entry page
