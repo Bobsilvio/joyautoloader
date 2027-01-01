@@ -240,6 +240,21 @@ enum MHD_Result http_on_request(void *cls, struct MHD_Connection *conn,
             MHD_add_response_header(resp, "Content-Type", "text/plain");
             http_status = MHD_HTTP_INTERNAL_SERVER_ERROR;
         }
+    } else if (strncmp(url, "/cache-", 7) == 0 &&
+               strcmp(url + strlen(url) - 9, ".appcache") == 0) {
+        /* Old versioned manifests (cache-2.17.appcache etc.) must be answered
+         * with a valid but empty manifest so the browser updates that cache
+         * group to contain nothing, instead of keeping stale entries. A 404
+         * marks the group OBSOLETE but does not remove its cached resources
+         * until a master entry is loaded again, which may never happen. */
+        static const char obsolete_manifest[] =
+            "CACHE MANIFEST\n# obsolete — replaced by cache.appcache\n"
+            "NETWORK:\n*\n";
+        resp = MHD_create_response_from_buffer(sizeof(obsolete_manifest) - 1,
+                                               (void *)obsolete_manifest,
+                                               MHD_RESPMEM_PERSISTENT);
+        MHD_add_response_header(resp, "Content-Type", "text/cache-manifest");
+        MHD_add_response_header(resp, "Cache-Control", "no-cache, must-revalidate");
     } else {
         const FileEntry *entry = registry_lookup(url);
         if (entry) {
