@@ -1,0 +1,19 @@
+{
+  "name": "JoyAutoloader",
+  "payloads": [
+    {
+      "id": "joyautoloader",
+      "name": "JoyAutoloader",
+      "filename": "joyautoloader-elnino.elf",
+      "url": "https://github.com/Bobsilvio/joyautoloader/releases/latest/download/joyautoloader-elnino.elf",
+      "description": "ElNino Offline Jailbreak Super Fast - caches and launches ElNino offline on PS5 firmware 14.00-14.42.",
+      "version": "v2.32",
+      "last_update": "2027-01-01",
+      "category": "Jailbreak",
+      "checksum": "f1afa87f42a0dcfa8f5ebd3e2fbd52665dadff8f59838c6487dcc7d6604fef2e",
+      "author": "Bobsilvio",
+      "details_url": "https://raw.githubusercontent.com/Bobsilvio/joyautoloader/main/README.md",
+      "source": "https://github.com/Bobsilvio/joyautoloader/releases"
+    }
+  ]
+}
