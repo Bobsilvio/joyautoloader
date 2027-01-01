@@ -343,7 +343,28 @@
       return DELAYS.indexOf(v) >= 0 ? v : 3;
     }
     function setDelay(v) { try { localStorage.setItem(DELAY_KEY, String(v)); } catch(e) {} }
+    var ELFLDR = 'http://127.0.0.1:9021';
+    var PLDMGR_NAME = 'pldmgr_v0.6.7.elf';
+    var PLDMGR_FILE = 'file:/data/joyautoloader/' + PLDMGR_NAME;
+
     function goJB() {
+      // If elfldr is already listening, the jailbreak is done: show success
+      // and stay on this page.
+      var x = new XMLHttpRequest();
+      try {
+        x.open('GET', ELFLDR + '/', false);
+        x.timeout = 300;
+        x.send(null);
+      } catch (e) { /* elfldr not running */ }
+      if (x.status === 200) {
+        countdown = null;
+        status.innerHTML = '<span class="success">Jailbreak Active</span>';
+        detail.textContent = 'Already running — nothing to do.';
+        actions.hidden = true;
+        document.querySelector('.autoload-row').style.display = 'none';
+        document.getElementById('delayRow').style.display = 'none';
+        return;
+      }
       location.replace('/elnino/index.html?auto=pldmgr');
     }
 
