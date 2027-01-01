@@ -151,9 +151,7 @@ async function main() {
       logger.info('pldmgr autoload skipped (?nopld=1) — console stays on this page.');
       return;
     }
-    // One second is the whole wait: elfldr opens its port right after the
-    // jailbreak and post-jailbreak.js asks it directly.
-    await show_handoff_countdown(1);
+    // No fixed countdown: poll elfldr and navigate as soon as it answers.
     if (typeof post_jailbreak_handoff === 'undefined') await load_script('src/post-jailbreak.js');
     try {
       await post_jailbreak_handoff();

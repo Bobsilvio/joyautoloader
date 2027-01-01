@@ -413,7 +413,9 @@
       }
     }
 
-    // After an install the next open shows the menu once instead of starting.
+    // After an install the next open shows the menu once — but only when
+    // START IN = NOW (delay 0), which has no CANCEL button. With 3s/5s the
+    // countdown already shows CANCEL, so autoload can proceed normally.
     var menuOnce = false;
     try {
       menuOnce = localStorage.getItem(MENU_KEY) === '1';
@@ -423,8 +425,10 @@
     var alMode = getAL();
     if (alMode === 'xfast' || alMode === 'fast') { alMode = 'normal'; setAL('normal'); }
     var purgeMode = /[?&]purge=1/.test(location.search);
+    var delay = getDelay();
+    if (delay > 0) menuOnce = false;
     wireSelectors();
-    if (alMode === 'normal' && !menuOnce && !purgeMode) startCountdown(getDelay()); else initMenu();
+    if (alMode === 'normal' && !menuOnce && !purgeMode) startCountdown(delay); else initMenu();
   }());
   </script>
 </body>

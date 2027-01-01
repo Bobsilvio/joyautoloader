@@ -27,9 +27,9 @@ const PLDMGR_NAME = 'pldmgr_v0.6.7.elf';
 const PLDMGR_ELF = 'payloads/' + PLDMGR_NAME;
 const PLDMGR_FILE = 'file:/data/joyautoloader/' + PLDMGR_NAME;
 const ELFLDR = 'http://127.0.0.1:9021';
-const ORIGIN_PROBE_MS = 2000;
-const ELFLDR_PROBE_MS = 250;
-const ELFLDR_RETRY_MS = 4000;
+const ORIGIN_PROBE_MS = 500;
+const ELFLDR_PROBE_MS = 150;
+const ELFLDR_RETRY_MS = 2000;
 
 function sleep_ms(milliseconds) {
   return new Promise((resolve) => setTimeout(resolve, milliseconds));
@@ -70,7 +70,19 @@ async function elfldr_answers() {
 // Resolves once the navigation to elfldr has started.
 async function post_jailbreak_handoff() {
   let fromFile = /(?:\?|&)pldfile=1\b/.test(window.location.search);
-  if (!fromFile && !(await origin_answers())) fromFile = true;
+  if (!fromFile) {
+    // Installed app (offline): the page comes from AppCache, no server is
+    // running, so skip the origin probe entirely — it would just waste its
+    // timeout. navigator.onLine is false when the console has no network,
+    // and applicationCache.status === IDLE means the page was served from a
+    // cache group, not fetched live.
+    var ac = window.applicationCache;
+    if (ac && (ac.status === ac.IDLE || ac.status === ac.UPDATEREADY)) {
+      fromFile = true;
+    } else if (!(await origin_answers())) {
+      fromFile = true;
+    }
+  }
 
   const started = Date.now();
   while ((await elfldr_answers()) === false) {
