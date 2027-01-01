@@ -327,7 +327,7 @@ async function fr_walk_step(idx) {
     // aborted with no-observer-client whenever the CSSFontFaceSet landed in bucket
     // 5-8 by heap luck, even though it was already in the list.
     if (fr_client_index >= fr_bucket_list.length) {
-      logger.error('Font observer not found — restart your PS5 and try again');
+      logger.error('Font observer not found \u2014 close and reopen JoyAutoloader to try again');
       fr_abort('no-observer-client');
       return false;
     }
